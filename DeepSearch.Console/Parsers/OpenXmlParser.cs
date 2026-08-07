@@ -1,0 +1,42 @@
+using DeepSearch.Console.Interfaces;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+
+namespace DeepSearch.Console.Parsers;
+
+public class OpenXmlParser : IFileParser
+{
+    public bool CanParse(string extension) => extension is ".docx" or ".xlsx";
+
+    public Task<bool> ContainsWordAsync(string filePath, string word)
+    {
+        return Task.Run(() =>
+        {
+            var extension = Path.GetExtension(filePath).ToLower();
+
+            if (extension == ".docx")
+            {
+                using var wordDoc = WordprocessingDocument.Open(filePath, false);
+                var text = wordDoc.MainDocumentPart?.Document.Body?.InnerText ?? string.Empty;
+                return text.Contains(word, StringComparison.OrdinalIgnoreCase);
+            }
+            else if (extension == ".xlsx")
+            {
+                using var spreadsheetDoc = SpreadsheetDocument.Open(filePath, false);
+                var sharedStringTable = spreadsheetDoc.WorkbookPart?.SharedStringTablePart?.SharedStringTable;
+                
+                if (sharedStringTable != null)
+                {
+                    foreach (var item in sharedStringTable.Elements<SharedStringItem>())
+                    {
+                        if (item.InnerText.Contains(word, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        });
+    }
+}
