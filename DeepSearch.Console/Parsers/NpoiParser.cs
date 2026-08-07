@@ -2,6 +2,7 @@ using System.Text;
 using DeepSearch.Console.Interfaces;
 using NPOI.HSSF.UserModel;
 using NPOI.POIFS.FileSystem;
+using NPOI.SS.UserModel;
 
 namespace DeepSearch.Console.Parsers;
 
@@ -64,13 +65,10 @@ public class NpoiParser : IFileParser
                         continue;
                     }
 
-                    foreach (var cell in row.Cells)
+                    foreach (var cell in row.Cells.OfType<ICell>())
                     {
-                        if (cell != null)
-                        {
-                            textBuilder.Append(cell.ToString());
-                            textBuilder.Append(' ');
-                        }
+                        textBuilder.Append(cell);
+                        textBuilder.Append(' ');
                     }
                 }
             }

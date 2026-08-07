@@ -14,26 +14,28 @@ public class OpenXmlParser : IFileParser
         {
             var extension = Path.GetExtension(filePath).ToLower();
 
-            if (extension == ".docx")
+            switch (extension)
             {
-                using var wordDoc = WordprocessingDocument.Open(filePath, false);
-                var text = wordDoc.MainDocumentPart?.Document.Body?.InnerText ?? string.Empty;
-                return text.Contains(word, StringComparison.OrdinalIgnoreCase);
-            }
-            else if (extension == ".xlsx")
-            {
-                using var spreadsheetDoc = SpreadsheetDocument.Open(filePath, false);
-                var sharedStringTable = spreadsheetDoc.WorkbookPart?.SharedStringTablePart?.SharedStringTable;
-                
-                if (sharedStringTable != null)
+                case ".docx":
                 {
-                    foreach (var item in sharedStringTable.Elements<SharedStringItem>())
+                    using var wordDoc = WordprocessingDocument.Open(filePath, false);
+                    var text = wordDoc.MainDocumentPart?.Document?.Body?.InnerText ?? string.Empty;
+                    return text.Contains(word, StringComparison.OrdinalIgnoreCase);
+                }
+                case ".xlsx":
+                {
+                    using var spreadsheetDoc = SpreadsheetDocument.Open(filePath, false);
+                    var sharedStringTable = spreadsheetDoc.WorkbookPart?.SharedStringTablePart?.SharedStringTable;
+                
+                    if (sharedStringTable != null)
                     {
-                        if (item.InnerText.Contains(word, StringComparison.OrdinalIgnoreCase))
+                        if (sharedStringTable.Elements<SharedStringItem>().Any(item => item.InnerText.Contains(word, StringComparison.OrdinalIgnoreCase)))
                         {
                             return true;
                         }
                     }
+
+                    break;
                 }
             }
             return false;

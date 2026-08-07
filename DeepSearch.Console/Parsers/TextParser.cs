@@ -3,7 +3,7 @@ using DeepSearch.Console.Interfaces;
 
 namespace DeepSearch.Console.Parsers;
 
-public class TextParser : IFileParser
+public partial class TextParser : IFileParser
 {
     private readonly string[] _supportedExtensions = { ".txt", ".md", ".csv", ".rtf" };
 
@@ -21,7 +21,7 @@ public class TextParser : IFileParser
             if (isRtf)
             {
                 // Pulizia basilare dei tag RTF
-                textToSearch = Regex.Replace(line, @"\\[a-zA-Z]+\d* ?|[{}]", "");
+                textToSearch = MyRegex().Replace(line, "");
             }
 
             if (textToSearch.Contains(word, StringComparison.OrdinalIgnoreCase))
@@ -31,4 +31,7 @@ public class TextParser : IFileParser
         }
         return false;
     }
+
+    [GeneratedRegex(@"\\[a-zA-Z]+\d* ?|[{}]")]
+    private static partial Regex MyRegex();
 }

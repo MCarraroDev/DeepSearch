@@ -12,14 +12,7 @@ public class PdfParser : IFileParser
         return Task.Run(() =>
         {
             using var document = PdfDocument.Open(filePath);
-            foreach (var page in document.GetPages())
-            {
-                if (page.Text.Contains(word, StringComparison.OrdinalIgnoreCase))
-                {
-                    return true;
-                }
-            }
-            return false;
+            return document.GetPages().Any(page => page.Text.Contains(word, StringComparison.OrdinalIgnoreCase));
         });
     }
 }

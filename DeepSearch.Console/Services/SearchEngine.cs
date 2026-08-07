@@ -62,7 +62,7 @@ public class SearchEngine
             Interlocked.Increment(ref filesScanned);
         });
 
-        System.Console.WriteLine($"\n--- Scansione completata ---");
+        System.Console.WriteLine("\n--- Scansione completata ---");
         System.Console.WriteLine($"File esaminati: {filesScanned}/{totalFiles}");
         System.Console.WriteLine($"Occorrenze trovate: {filesFound}");
     }
